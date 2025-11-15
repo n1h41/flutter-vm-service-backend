@@ -1,0 +1,33 @@
+{
+  "name": "flutter-vm-service-backend",
+  "version": "1.0.0",
+  "description": "TypeScript JSON-RPC client for communication",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "nodemon --watch src --exec ts-node src/cli.ts --url ws://127.0.0.1:32963/sbpkryDgXeQ=/ws",
+    "start": "node dist/example.js",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "jsonrpc",
+    "typescript",
+    "rpc"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/ws": "^8.5.10",
+    "nodemon": "^3.1.11",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "@types/yargs": "^17.0.34",
+    "neovim": "^5.4.0",
+    "ws": "^8.16.0",
+    "yargs": "^18.0.0"
+  }
+}

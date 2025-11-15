@@ -4,8 +4,12 @@
   "description": "TypeScript JSON-RPC client for communication",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "bin": {
+    "flutter-vm-service": "dist/cli.js"
+  },
   "scripts": {
     "build": "tsc",
+    "prepublishOnly": "npm run build",
     "dev": "nodemon --watch src --exec ts-node src/cli.ts --url ws://127.0.0.1:32963/sbpkryDgXeQ=/ws",
     "start": "node dist/example.js",
     "clean": "rm -rf dist"

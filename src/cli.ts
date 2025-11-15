@@ -5,6 +5,7 @@ import yargs from 'yargs'
 import { hideBin } from 'yargs/helpers'
 import { JsonRpcClient } from './client'
 import { VMResponse } from './types'
+import { attach, NeovimClient } from 'neovim'
 
 const objectGroup = "my-group"
 
@@ -23,7 +24,11 @@ const rl = readline.createInterface({
 
 const client = new JsonRpcClient({ url: argv.url })
 
+let nvim: NeovimClient
+
 async function main() {
+  nvim = attach({ socket: '/tmp/nvim.flutter' })
+
   let mainIsolateId: string | undefined
   try {
     await client.connect()
@@ -53,6 +58,11 @@ async function main() {
       return;
     }
     console.log(`Response: `, response.result.creationLocation);
+    let file: string = response.result.creationLocation.file
+    file = file.substring(7)
+    const line: number = response.result.creationLocation.line
+    const column: number = response.result.creationLocation.line
+    nvim.command(`edit ${file} | call cursor(${line}, ${column})`)
   })
 
   try {

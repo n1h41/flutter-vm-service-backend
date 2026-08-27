@@ -48,21 +48,34 @@ async function main() {
 
   client.on("streamNotify", async (notification) => {
     if (notification.event.kind !== 'Inspect') return;
+    if (!mainIsolateId) {
+      console.error('Inspect event received before mainIsolateId was resolved; ignoring');
+      return;
+    }
     const response = await client.request('ext.flutter.inspector.getSelectedSummaryWidget', {
       isolateId: mainIsolateId,
       previousSelectionId: null,
       objectGroup: objectGroup,
     });
-    if (!response.result.creationLocation) {
-      console.error(`Error: File info missing in object. `, response);
+    const loc = response?.result?.creationLocation;
+    if (!loc || !loc.file || loc.line == null || loc.column == null) {
+      console.error(`Error: incomplete creationLocation. `, response);
       return;
     }
-    console.log(`Response: `, response.result.creationLocation);
-    let file: string = response.result.creationLocation.file
-    file = file.substring(7)
-    const line: number = response.result.creationLocation.line
-    const column: number = response.result.creationLocation.line
-    nvim.command(`edit ${file} | call cursor(${line}, ${column})`)
+    console.log(`Response: `, loc);
+    const file: string = loc.file.replace(/^file:\/\//, '');
+    if (!file) {
+      console.error('Error: empty file path after stripping scheme', loc.file);
+      return;
+    }
+    const line: number = loc.line;
+    const column: number = loc.column;
+    try {
+      await nvim.command(`edit ${file.replace(/ /g, '\\ ')}`);
+      await nvim.callFunction('cursor', [line, column]);
+    } catch (err) {
+      console.error('nvim navigation failed:', err);
+    }
   })
 
   try {
